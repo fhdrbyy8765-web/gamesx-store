@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAMESX STORE</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08070d;color:#eee;font-family:Arial}
+header{text-align:center;padding:30px 10px;background:linear-gradient(#241039,#08070d)}
+.logo{font-size:43px;font-weight:900;color:#eee;text-shadow:0 0 15px #963cff}
+.logo span{color:#a45aff}
+p{color:#bda8d2}
+main{padding:15px;max-width:1000px;margin:auto}
+input{width:100%;padding:15px;background:#17121f;border:1px solid #793bb2;border-radius:12px;color:white;font-size:16px}
+nav{display:flex;gap:8px;overflow:auto;padding:15px 0}
+button{background:#21152e;color:white;border:1px solid #8143bb;padding:11px 16px;border-radius:20px;white-space:nowrap}
+button.active{background:#8035c9}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.card{background:#17121f;border:1px solid #38234d;border-radius:12px;overflow:hidden}
+.card img{width:100%;height:160px;object-fit:cover}
+.card h3{font-size:14px;padding:8px}
+.card a{display:block;margin:8px;background:#7430b5;padding:10px;text-align:center;color:white;text-decoration:none;border-radius:8px}
+#status{color:#bda8d2;padding:15px}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">🐉 GAMES<span>X</span></div>
+<p>PLAYSTATION GAMING STORE</p>
+</header>
+<main>
+<input id="search" placeholder="ابحث عن لعبة...">
+<nav id="tabs"></nav>
+<div id="status">جاري تحميل الألعاب...</div>
+<div class="grid" id="games"></div>
+</main>
+<script>
+const blog="https://maxsteelgames.blogspot.com";
+const labels=["الكل","PS4","PS5","PS3","ألعاب معربة","Tools"];
+let posts=[],category="الكل";
+const $=id=>document.getElementById(id);
+function render(){
+$("tabs").innerHTML=labels.map(x=>`<button class="${x===category?'active':''}" onclick="category='${x}';render()">${x}</button>`).join("");
+let q=$("search").value.toLowerCase();
+let list=posts.filter(p=>(category==="الكل"||p.cats.includes(category))&&p.title.toLowerCase().includes(q));
+$("status").textContent="عدد الألعاب: "+list.length;
+$("games").innerHTML=list.map(p=>`<article class="card">${p.img?`<img src="${p.img}">`:""}<h3>${p.title}</h3><a href="${p.url}" target="_blank">تفاصيل وتحميل</a></article>`).join("");
+}
+async function load(){
+try{
+let r=await fetch(blog+"/feeds/posts/default?alt=json&max-results=100");
+let j=await r.json();
+posts=(j.feed.entry||[]).map(e=>{
+let html=e.content?.$t||"";
+let d=new DOMParser().parseFromString(html,"text/html");
+return {title:e.title.$t,url:e.link.find(x=>x.rel==="alternate").href,img:d.querySelector("img")?.src,cats:(e.category||[]).map(c=>c.term)};
+});
+render();
+}catch(e){$("status").textContent="تعذر تحميل الألعاب. افتح المدونة مباشرة."; }
+}
+$("search").oninput=render;
+load();
+</script>
+</body>
+</html>
